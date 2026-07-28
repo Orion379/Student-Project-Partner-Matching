@@ -69,7 +69,6 @@ public class WeightedMatchingStrategy extends AbstractMatchingStrategy {
     }
 
     private boolean sameAvailability(Student a, Student b) {
-        return a.getAvailability() != null
-                && a.getAvailability().equalsIgnoreCase(b.getAvailability());
+        return a.getAvailability() != null && a.getAvailability() == b.getAvailability();
     }
 }

@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
+import student.project.partner.matching.model.Availability;
 import student.project.partner.matching.model.Skill;
 import student.project.partner.matching.model.SkillLevel;
 import student.project.partner.matching.model.Student;
@@ -33,7 +34,7 @@ public class FileHandler {
                 }
 
                 String line = String.join(",",
-                        s.getId(), s.getName(), s.getAvailability(),
+                        s.getId(), s.getName(), s.getAvailability().name(),
                         skillJoiner.toString(), prefJoiner.toString());
                 writer.write(line);
                 writer.newLine();
@@ -48,7 +49,10 @@ public class FileHandler {
             while ((line = reader.readLine()) != null) {
                 if (line.isBlank()) continue;
                 String[] parts = line.split(",", -1);
-                Student s = new Student(parts[0], parts[1], parts.length > 2 ? parts[2] : "");
+                Availability availability = parts.length > 2 && !parts[2].isBlank()
+                        ? Availability.valueOf(parts[2])
+                        : Availability.FLEXIBLE_ANYTIME;
+                Student s = new Student(parts[0], parts[1], availability);
 
                 if (parts.length > 3 && !parts[3].isBlank()) {
                     for (String skillEntry : parts[3].split(";")) {

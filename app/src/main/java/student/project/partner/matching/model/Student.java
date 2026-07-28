@@ -11,14 +11,14 @@ public class Student extends Person {
 
     private List<Skill> skills;
     private List<String> preferences; // topics/interests, e.g. "Mobile Apps"
-    private String availability;      // free-text, e.g. "Weekends, evenings"
+    private Availability availability;
     private boolean matched;
 
-    public Student(String id, String name, String availability) {
+    public Student(String id, String name, Availability availability) {
         super(id, name);
         this.skills = new ArrayList<>();
         this.preferences = new ArrayList<>();
-        this.availability = availability == null ? "" : availability;
+        this.availability = availability == null ? Availability.FLEXIBLE_ANYTIME : availability;
         this.matched = false;
     }
 
@@ -40,11 +40,11 @@ public class Student extends Person {
         }
     }
 
-    public String getAvailability() {
+    public Availability getAvailability() {
         return availability;
     }
 
-    public void setAvailability(String availability) {
+    public void setAvailability(Availability availability) {
         this.availability = availability;
     }
 
