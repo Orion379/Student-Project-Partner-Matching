@@ -25,7 +25,7 @@ javafx {
 }
 
 application {
-    mainClass = "student.project.partner.matching.MainApp"
+    mainClass = "student.project.partner.matching.ui.MainApp"
 }
 
 tasks.named<Test>("test") {
