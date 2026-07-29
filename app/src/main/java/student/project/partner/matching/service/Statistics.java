@@ -38,7 +38,7 @@ public class Statistics {
             for (Student other : students) {
                 if (other == s) continue;
                 boolean skillOverlap = !java.util.Collections.disjoint(s.getSkillNames(), other.getSkillNames());
-                boolean prefOverlap = !java.util.Collections.disjoint(s.getPreferences(), other.getPreferences());
+                boolean prefOverlap = !java.util.Collections.disjoint(s.getPreferenceNames(), other.getPreferenceNames());
                 if (skillOverlap || prefOverlap) {
                     hasAnyOverlap = true;
                     break;

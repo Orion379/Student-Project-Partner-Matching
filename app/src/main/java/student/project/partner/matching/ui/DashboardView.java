@@ -47,7 +47,8 @@ public class DashboardView {
         return layout;
     }
 
-    private void refresh() {
+    /** Public so MainApp can call this automatically when the Dashboard tab is selected. */
+    public void refresh() {
         var students = studentManager.getAllStudents();
         var groups = groupManager.getCurrentGroups();
 

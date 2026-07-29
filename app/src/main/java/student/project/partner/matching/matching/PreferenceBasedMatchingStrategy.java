@@ -17,14 +17,8 @@ public class PreferenceBasedMatchingStrategy extends AbstractMatchingStrategy {
 
     @Override
     public double pairScore(Student a, Student b) {
-        Set<String> prefsA = new HashSet<>();
-        for (String p : a.getPreferences()) {
-            prefsA.add(p.toLowerCase());
-        }
-        Set<String> prefsB = new HashSet<>();
-        for (String p : b.getPreferences()) {
-            prefsB.add(p.toLowerCase());
-        }
+        Set<String> prefsA = new HashSet<>(a.getPreferenceNames());
+        Set<String> prefsB = new HashSet<>(b.getPreferenceNames());
 
         prefsA.retainAll(prefsB); // now the intersection
         return prefsA.size();

@@ -18,15 +18,18 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
+import student.project.partner.matching.exceptions.DuplicateStudentException;
+import student.project.partner.matching.exceptions.StudentNotFoundException;
 import student.project.partner.matching.model.Availability;
 import student.project.partner.matching.model.Skill;
 import student.project.partner.matching.model.SkillLevel;
 import student.project.partner.matching.model.Student;
 import student.project.partner.matching.service.CsvImporter;
 import student.project.partner.matching.service.FileHandler;
+import student.project.partner.matching.service.ImportResult;
 import student.project.partner.matching.service.StudentManager;
 
-/** Handles registering, viewing, searching, updating, and deleting students. */
+/** Handles registering, viewing, searching, updating, deleting, and sorting students. */
 public class StudentView {
 
     // Preset options shown in the dropdowns. Both ComboBoxes are still
@@ -47,7 +50,6 @@ public class StudentView {
     private final ObservableList<String> displayList = FXCollections.observableArrayList();
     private final ListView<String> listView = new ListView<>(displayList);
 
-    // The skills/preferences currently being built up in the form, before Add/Update is clicked.
     private final ObservableList<Skill> currentSkills = FXCollections.observableArrayList();
     private final ObservableList<String> currentPreferences = FXCollections.observableArrayList();
 
@@ -74,7 +76,7 @@ public class StudentView {
                 FXCollections.observableArrayList(Availability.values()));
         availabilityBox.getSelectionModel().selectFirst();
 
-        // --- Skills builder: pick a skill + level, click Add, it appears in the list below ---
+        // --- Skills builder ---
         ComboBox<String> skillNameBox = new ComboBox<>(FXCollections.observableArrayList(COMMON_SKILLS));
         skillNameBox.setEditable(true);
         skillNameBox.setPromptText("Choose or type a skill");
@@ -103,7 +105,7 @@ public class StudentView {
             if (selected != null) currentSkills.remove(selected);
         });
 
-        // --- Preferences builder: same add/remove pattern ---
+        // --- Preferences builder ---
         ComboBox<String> preferenceBox = new ComboBox<>(FXCollections.observableArrayList(COMMON_PREFERENCES));
         preferenceBox.setEditable(true);
         preferenceBox.setPromptText("Choose or type an interest");
@@ -146,9 +148,12 @@ public class StudentView {
         Button searchByNameButton = new Button("Search by Name");
         Button searchBySkillButton = new Button("Search by Skill");
         Button refreshButton = new Button("Show All");
+        Button sortByNameButton = new Button("Sort by Name");
+        Button sortBySkillCountButton = new Button("Sort by Skill Count");
         Button importCsvButton = new Button("Import CSV");
         Button saveButton = new Button("Save to File");
         Button loadButton = new Button("Load from File");
+        Button demoDataButton = new Button("Load Demo Data");
 
         addButton.setOnAction(e -> {
             try {
@@ -159,8 +164,10 @@ public class StudentView {
                 studentManager.addStudent(s);
                 refreshList(studentManager.getAllStudents());
                 resetForm(idField, nameField);
-            } catch (Exception ex) {
-                showError("Could not add student: " + ex.getMessage());
+            } catch (DuplicateStudentException ex) {
+                showError(ex.getMessage());
+            } catch (IllegalArgumentException ex) {
+                showError("Invalid student details: " + ex.getMessage());
             }
         });
 
@@ -184,15 +191,13 @@ public class StudentView {
                 return;
             }
             try {
-                boolean updated = studentManager.updateStudent(selectedStudentId, nameField.getText().trim(),
+                studentManager.updateStudent(selectedStudentId, nameField.getText().trim(),
                         availabilityBox.getValue(), new ArrayList<>(currentSkills), new ArrayList<>(currentPreferences));
-                if (!updated) {
-                    showError("That student no longer exists (was it deleted?).");
-                } else {
-                    refreshList(studentManager.getAllStudents());
-                }
-            } catch (Exception ex) {
-                showError("Could not update student: " + ex.getMessage());
+                refreshList(studentManager.getAllStudents());
+            } catch (StudentNotFoundException ex) {
+                showError(ex.getMessage() + " (it may have been deleted.)");
+            } catch (IllegalArgumentException ex) {
+                showError("Invalid student details: " + ex.getMessage());
             }
         });
 
@@ -202,9 +207,13 @@ public class StudentView {
                 showError("Select a student from the list first.");
                 return;
             }
-            studentManager.deleteStudent(extractId(selected));
-            refreshList(studentManager.getAllStudents());
-            resetForm(idField, nameField);
+            try {
+                studentManager.deleteStudent(extractId(selected));
+                refreshList(studentManager.getAllStudents());
+                resetForm(idField, nameField);
+            } catch (StudentNotFoundException ex) {
+                showError(ex.getMessage());
+            }
         });
 
         searchByNameButton.setOnAction(e -> refreshList(studentManager.searchByName(nameField.getText().trim())));
@@ -213,20 +222,36 @@ public class StudentView {
             refreshList(studentManager.searchBySkill(query));
         });
         refreshButton.setOnAction(e -> refreshList(studentManager.getAllStudents()));
+        sortByNameButton.setOnAction(e -> {
+            studentManager.sortByName();
+            refreshList(studentManager.getAllStudents());
+        });
+        sortBySkillCountButton.setOnAction(e -> {
+            studentManager.sortBySkillCount();
+            refreshList(studentManager.getAllStudents());
+        });
 
         importCsvButton.setOnAction(e -> {
             FileChooser chooser = new FileChooser();
             chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV Files", "*.csv"));
             var file = chooser.showOpenDialog(listView.getScene().getWindow());
-            if (file != null) {
-                try {
-                    for (Student s : new CsvImporter().importFromFile(file.getAbsolutePath())) {
+            if (file == null) return;
+            try {
+                ImportResult result = new CsvImporter().importFromFile(file.getAbsolutePath());
+                int added = 0;
+                for (Student s : result.getStudents()) {
+                    try {
                         studentManager.addStudent(s);
+                        added++;
+                    } catch (DuplicateStudentException ignored) {
+                        // skip duplicates silently within the batch; reported in the summary below
                     }
-                    refreshList(studentManager.getAllStudents());
-                } catch (IOException ex) {
-                    showError("CSV import failed: " + ex.getMessage());
                 }
+                refreshList(studentManager.getAllStudents());
+                showInfo("Imported " + added + " students. Skipped " + result.getSkippedCount()
+                        + " malformed row(s) from the file.");
+            } catch (IOException ex) {
+                showError("CSV import failed: " + ex.getMessage());
             }
         });
 
@@ -234,40 +259,110 @@ public class StudentView {
             FileChooser chooser = new FileChooser();
             chooser.setInitialFileName("students.txt");
             var file = chooser.showSaveDialog(listView.getScene().getWindow());
-            if (file != null) {
-                try {
-                    fileHandler.saveStudents(studentManager.getAllStudents(), file.getAbsolutePath());
-                    showInfo("Saved " + studentManager.count() + " students to " + file.getName());
-                } catch (IOException ex) {
-                    showError("Save failed: " + ex.getMessage());
-                }
+            if (file == null) return;
+            try {
+                fileHandler.saveStudents(studentManager.getAllStudents(), file.getAbsolutePath());
+                showInfo("Saved " + studentManager.count() + " students to " + file.getName());
+            } catch (IOException ex) {
+                showError("Save failed: " + ex.getMessage());
             }
         });
 
         loadButton.setOnAction(e -> {
             FileChooser chooser = new FileChooser();
             var file = chooser.showOpenDialog(listView.getScene().getWindow());
-            if (file != null) {
-                try {
-                    for (Student s : fileHandler.loadStudents(file.getAbsolutePath())) {
+            if (file == null) return;
+            try {
+                ImportResult result = fileHandler.loadStudents(file.getAbsolutePath());
+                int added = 0;
+                for (Student s : result.getStudents()) {
+                    try {
                         studentManager.addStudent(s);
+                        added++;
+                    } catch (DuplicateStudentException ignored) {
+                        // already registered - skip
                     }
-                    refreshList(studentManager.getAllStudents());
-                } catch (IOException ex) {
-                    showError("Load failed: " + ex.getMessage());
+                }
+                refreshList(studentManager.getAllStudents());
+                showInfo("Loaded " + added + " students. Skipped " + result.getSkippedCount()
+                        + " unreadable row(s) from the file.");
+            } catch (IOException ex) {
+                showError("Load failed: " + ex.getMessage());
+            }
+        });
+
+        demoDataButton.setOnAction(e -> {
+            int added = 0;
+            for (Student s : buildDemoStudents()) {
+                try {
+                    studentManager.addStudent(s);
+                    added++;
+                } catch (DuplicateStudentException ignored) {
+                    // demo data already loaded - skip
                 }
             }
+            refreshList(studentManager.getAllStudents());
+            showInfo("Loaded " + added + " demo students.");
         });
 
         HBox row1 = new HBox(8, addButton, updateButton, deleteButton);
         HBox row2 = new HBox(8, searchByNameButton, searchBySkillButton, refreshButton);
-        HBox row3 = new HBox(8, importCsvButton, saveButton, loadButton);
-        VBox buttonRows = new VBox(6, row1, row2, row3);
+        HBox row3 = new HBox(8, sortByNameButton, sortBySkillCountButton);
+        HBox row4 = new HBox(8, importCsvButton, saveButton, loadButton, demoDataButton);
+        VBox buttonRows = new VBox(6, row1, row2, row3, row4);
         buttonRows.setPadding(new Insets(8, 0, 8, 0));
 
         VBox layout = new VBox(10, form, buttonRows,
                 new Label("Students (click a row to edit it):"), listView);
         return layout;
+    }
+
+    /** ~10 hardcoded students so a demo never depends on typing data live. */
+    private List<Student> buildDemoStudents() {
+        List<Student> demo = new ArrayList<>();
+
+        demo.add(makeDemo("Abel Girma", Availability.WEEKENDS,
+                new Skill("Java", SkillLevel.ADVANCED), new Skill("SQL", SkillLevel.INTERMEDIATE),
+                "Mobile App Development", "Cloud Computing"));
+        demo.add(makeDemo("Bethlehem Alemu", Availability.WEEKDAYS_EVENING,
+                new Skill("UI/UX Design", SkillLevel.ADVANCED), new Skill("HTML", SkillLevel.INTERMEDIATE),
+                "Web Development", "Mobile App Development"));
+        demo.add(makeDemo("Dawit Bekele", Availability.FLEXIBLE_ANYTIME,
+                new Skill("Python", SkillLevel.INTERMEDIATE), new Skill("Data Analysis", SkillLevel.ADVANCED),
+                "Data Science", "Artificial Intelligence"));
+        demo.add(makeDemo("Eyerusalem Tadesse", Availability.WEEKDAYS_MORNING,
+                new Skill("Technical Writing", SkillLevel.ADVANCED), new Skill("Public Speaking", SkillLevel.INTERMEDIATE),
+                "Cybersecurity", "Web Development"));
+        demo.add(makeDemo("Fikru Wondimu", Availability.WEEKENDS,
+                new Skill("JavaScript", SkillLevel.ADVANCED), new Skill("CSS", SkillLevel.ADVANCED),
+                "Web Development", "Game Development"));
+        demo.add(makeDemo("Genet Mulugeta", Availability.WEEKDAYS_AFTERNOON,
+                new Skill("Project Management", SkillLevel.ADVANCED), new Skill("Public Speaking", SkillLevel.ADVANCED),
+                "Cloud Computing", "IoT"));
+        demo.add(makeDemo("Henok Assefa", Availability.FLEXIBLE_ANYTIME,
+                new Skill("Graphic Design", SkillLevel.INTERMEDIATE), new Skill("Video Editing", SkillLevel.ADVANCED),
+                "Game Development", "Web Development"));
+        demo.add(makeDemo("Kalkidan Yohannes", Availability.WEEKDAYS_EVENING,
+                new Skill("Java", SkillLevel.BEGINNER), new Skill("Data Analysis", SkillLevel.INTERMEDIATE),
+                "Artificial Intelligence", "Data Science"));
+        demo.add(makeDemo("Lidiya Solomon", Availability.WEEKENDS,
+                new Skill("CSS", SkillLevel.BEGINNER), new Skill("UI/UX Design", SkillLevel.INTERMEDIATE),
+                "Mobile App Development", "Blockchain"));
+        demo.add(makeDemo("Mikias Tesfaye", Availability.WEEKDAYS_MORNING,
+                new Skill("Python", SkillLevel.ADVANCED), new Skill("Technical Writing", SkillLevel.BEGINNER),
+                "Cybersecurity", "IoT"));
+
+        return demo;
+    }
+
+    private Student makeDemo(String name, Availability availability, Skill skill1, Skill skill2,
+                              String pref1, String pref2) {
+        Student s = new Student(studentManager.generateNextId(), name, availability);
+        s.addSkill(skill1);
+        s.addSkill(skill2);
+        s.addPreference(pref1);
+        s.addPreference(pref2);
+        return s;
     }
 
     private String extractId(String displayLine) {

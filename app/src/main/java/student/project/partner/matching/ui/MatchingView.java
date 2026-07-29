@@ -74,8 +74,10 @@ public class MatchingView {
                 if (groups.isEmpty()) {
                     resultsView.getItems().add("Not enough unmatched students to form a group of this size.");
                 }
-            } catch (Exception ex) {
-                showError("Matching failed: " + ex.getMessage());
+            } catch (IllegalArgumentException ex) {
+                showError("Invalid matching settings: " + ex.getMessage());
+            } catch (IllegalStateException ex) {
+                showError("Matching algorithm error: " + ex.getMessage());
             }
         });
 

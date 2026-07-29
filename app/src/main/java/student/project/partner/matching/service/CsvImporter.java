@@ -21,25 +21,24 @@ import student.project.partner.matching.model.Student;
  */
 public class CsvImporter {
 
-    public List<Student> importFromFile(String filePath) throws IOException {
+    public ImportResult importFromFile(String filePath) throws IOException {
         List<Student> imported = new ArrayList<>();
+        int skipped = 0;
 
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
             String line;
-            int lineNumber = 0;
             while ((line = reader.readLine()) != null) {
-                lineNumber++;
                 if (line.isBlank()) {
                     continue;
                 }
                 try {
                     imported.add(parseLine(line));
-                } catch (Exception e) {
-                    System.out.println("Skipped malformed CSV line " + lineNumber + ": " + e.getMessage());
+                } catch (RuntimeException e) {
+                    skipped++;
                 }
             }
         }
-        return imported;
+        return new ImportResult(imported, skipped);
     }
 
     private Student parseLine(String line) {

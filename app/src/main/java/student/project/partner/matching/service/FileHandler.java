@@ -42,33 +42,42 @@ public class FileHandler {
         }
     }
 
-    public List<Student> loadStudents(String filePath) throws IOException {
+    public ImportResult loadStudents(String filePath) throws IOException {
         List<Student> students = new ArrayList<>();
+        int skipped = 0;
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.isBlank()) continue;
-                String[] parts = line.split(",", -1);
-                Availability availability = parts.length > 2 && !parts[2].isBlank()
-                        ? Availability.valueOf(parts[2])
-                        : Availability.FLEXIBLE_ANYTIME;
-                Student s = new Student(parts[0], parts[1], availability);
-
-                if (parts.length > 3 && !parts[3].isBlank()) {
-                    for (String skillEntry : parts[3].split(";")) {
-                        String[] sp = skillEntry.split(":");
-                        SkillLevel level = sp.length > 1 ? SkillLevel.valueOf(sp[1]) : SkillLevel.BEGINNER;
-                        s.addSkill(new Skill(sp[0], level));
-                    }
+                try {
+                    students.add(parseLine(line));
+                } catch (RuntimeException e) {
+                    skipped++;
                 }
-                if (parts.length > 4 && !parts[4].isBlank()) {
-                    for (String pref : parts[4].split(";")) {
-                        s.addPreference(pref);
-                    }
-                }
-                students.add(s);
             }
         }
-        return students;
+        return new ImportResult(students, skipped);
+    }
+
+    private Student parseLine(String line) {
+        String[] parts = line.split(",", -1);
+        Availability availability = parts.length > 2 && !parts[2].isBlank()
+                ? Availability.valueOf(parts[2])
+                : Availability.FLEXIBLE_ANYTIME;
+        Student s = new Student(parts[0], parts[1], availability);
+
+        if (parts.length > 3 && !parts[3].isBlank()) {
+            for (String skillEntry : parts[3].split(";")) {
+                String[] sp = skillEntry.split(":");
+                SkillLevel level = sp.length > 1 ? SkillLevel.valueOf(sp[1]) : SkillLevel.BEGINNER;
+                s.addSkill(new Skill(sp[0], level));
+            }
+        }
+        if (parts.length > 4 && !parts[4].isBlank()) {
+            for (String pref : parts[4].split(";")) {
+                s.addPreference(pref);
+            }
+        }
+        return s;
     }
 }

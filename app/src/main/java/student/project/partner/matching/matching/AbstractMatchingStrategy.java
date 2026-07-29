@@ -37,15 +37,15 @@ public abstract class AbstractMatchingStrategy implements MatchingStrategy {
 
             // Step 1: seed the group with the best-scoring pair in the remaining pool.
             Student[] bestPair = findBestPair(pool);
-            group.addMember(bestPair[0]);
-            group.addMember(bestPair[1]);
+            addMemberSafely(group, bestPair[0]);
+            addMemberSafely(group, bestPair[1]);
             pool.remove(bestPair[0]);
             pool.remove(bestPair[1]);
 
             // Step 2: repeatedly add whoever best matches the group so far.
             while (!group.isFull() && !pool.isEmpty()) {
                 Student next = findBestFitForGroup(group, pool);
-                group.addMember(next);
+                addMemberSafely(group, next);
                 pool.remove(next);
             }
 
@@ -53,7 +53,9 @@ public abstract class AbstractMatchingStrategy implements MatchingStrategy {
         }
 
         // Leftover students (fewer than groupSize remain): merge into the smallest group
-        // rather than leaving them unmatched, so nobody is dropped.
+        // rather than leaving them unmatched. absorbExtraMember() raises that group's
+        // capacity as it goes, so isFull()/toString() stay honest about the real size
+        // instead of silently exceeding the original capacity.
         if (!pool.isEmpty() && !groups.isEmpty()) {
             for (Student leftover : new ArrayList<>(pool)) {
                 ProjectGroup smallest = groups.get(0);
@@ -62,13 +64,27 @@ public abstract class AbstractMatchingStrategy implements MatchingStrategy {
                         smallest = g;
                     }
                 }
-                smallest.getMembers().add(leftover);
-                leftover.setMatched(true);
+                smallest.absorbExtraMember(leftover);
                 pool.remove(leftover);
             }
         }
 
         return groups;
+    }
+
+    /**
+     * addMember() is checked (GroupFullException) because callers outside this
+     * class must consciously handle an over-full group. Inside this algorithm
+     * that can never legitimately happen - isFull() is always checked first -
+     * so a failure here means a bug in the algorithm itself, not a normal
+     * runtime condition worth forcing every caller to handle.
+     */
+    private void addMemberSafely(ProjectGroup group, Student student) {
+        try {
+            group.addMember(student);
+        } catch (student.project.partner.matching.exceptions.GroupFullException e) {
+            throw new IllegalStateException("Grouping algorithm tried to overfill " + group.getGroupId(), e);
+        }
     }
 
     private Student[] findBestPair(List<Student> pool) {

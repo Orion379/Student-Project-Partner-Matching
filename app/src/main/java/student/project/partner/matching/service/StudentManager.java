@@ -1,9 +1,14 @@
 package student.project.partner.matching.service;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import student.project.partner.matching.exceptions.DuplicateStudentException;
+import student.project.partner.matching.exceptions.StudentNotFoundException;
 import student.project.partner.matching.model.Availability;
+import student.project.partner.matching.model.Skill;
 import student.project.partner.matching.model.Student;
 
 /** Owns the in-memory list of students and all CRUD + search operations. */
@@ -11,15 +16,16 @@ public class StudentManager {
 
     private final List<Student> students = new ArrayList<>();
 
-    public void addStudent(Student student) {
+    public void addStudent(Student student) throws DuplicateStudentException {
         if (findById(student.getId()).isPresent()) {
-            throw new IllegalArgumentException("A student with ID " + student.getId() + " already exists.");
+            throw new DuplicateStudentException(student.getId());
         }
         students.add(student);
     }
 
+    /** Read-only view of all students. Use addStudent()/deleteStudent()/updateStudent() to modify. */
     public List<Student> getAllStudents() {
-        return students;
+        return Collections.unmodifiableList(new ArrayList<>(students));
     }
 
     public Optional<Student> findById(String id) {
@@ -48,28 +54,28 @@ public class StudentManager {
 
     /**
      * Updates an existing student's editable fields in place.
-     * Skills and preferences are fully replaced (simplest predictable behavior
-     * for a form-based UI: whatever the user submits becomes the new list).
+     * Skills and preferences are fully replaced via clearSkills()/clearPreferences()
+     * plus addSkill()/addPreference() - never through a leaked live list.
      */
-    public boolean updateStudent(String id, String newName, Availability newAvailability,
-            List<student.project.partner.matching.model.Skill> newSkills,
-            List<String> newPreferences) {
-        Optional<Student> found = findById(id);
-        if (found.isEmpty()) {
-            return false;
-        }
-        Student s = found.get();
+    public void updateStudent(String id, String newName, Availability newAvailability,
+                               List<Skill> newSkills, List<String> newPreferences)
+            throws StudentNotFoundException {
+        Student s = findById(id).orElseThrow(() -> new StudentNotFoundException(id));
         s.setName(newName);
         s.setAvailability(newAvailability);
-        s.getSkills().clear();
-        s.getSkills().addAll(newSkills);
-        s.getPreferences().clear();
-        s.getPreferences().addAll(newPreferences);
-        return true;
+        s.clearSkills();
+        for (Skill skill : newSkills) {
+            s.addSkill(skill);
+        }
+        s.clearPreferences();
+        for (String pref : newPreferences) {
+            s.addPreference(pref);
+        }
     }
 
-    public boolean deleteStudent(String id) {
-        return students.removeIf(s -> s.getId().equalsIgnoreCase(id));
+    public void deleteStudent(String id) throws StudentNotFoundException {
+        Student s = findById(id).orElseThrow(() -> new StudentNotFoundException(id));
+        students.remove(s);
     }
 
     public int count() {
@@ -90,5 +96,15 @@ public class StudentManager {
             }
         }
         return String.format("S%03d", highest + 1);
+    }
+
+    /** Sorts the roster alphabetically by name (in place). */
+    public void sortByName() {
+        students.sort(Comparator.comparing(Student::getName, String.CASE_INSENSITIVE_ORDER));
+    }
+
+    /** Sorts the roster by number of skills, most skilled first (in place). */
+    public void sortBySkillCount() {
+        students.sort(Comparator.comparingInt((Student s) -> s.getSkills().size()).reversed());
     }
 }

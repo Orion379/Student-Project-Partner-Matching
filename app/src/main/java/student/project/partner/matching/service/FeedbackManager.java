@@ -36,7 +36,8 @@ public class FeedbackManager {
         return (double) total / forGroup.size();
     }
 
+    /** Read-only view of all feedback ever submitted. */
     public List<Feedback> getAllFeedback() {
-        return allFeedback;
+        return java.util.Collections.unmodifiableList(new ArrayList<>(allFeedback));
     }
 }

@@ -31,13 +31,21 @@ public class MainApp extends Application {
         DashboardView dashboardView = new DashboardView(studentManager, groupManager, feedbackManager);
 
         TabPane tabPane = new TabPane();
+        Tab dashboardTab = makeTab("Dashboard", dashboardView.getView());
         tabPane.getTabs().addAll(
                 makeTab("Students", studentView.getView()),
                 makeTab("Matching", matchingView.getView()),
                 makeTab("Feedback", feedbackView.getView()),
-                makeTab("Dashboard", dashboardView.getView())
+                dashboardTab
         );
         tabPane.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+
+        // Keep the dashboard numbers current without requiring a manual click every time.
+        tabPane.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> {
+            if (newTab == dashboardTab) {
+                dashboardView.refresh();
+            }
+        });
 
         Scene scene = new Scene(tabPane, 900, 600);
         stage.setScene(scene);
