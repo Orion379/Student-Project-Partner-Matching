@@ -1,9 +1,4 @@
-/* ============================================================
-   Student Project Partner Matching System - visual theme
-   Palette: teal (collaboration/growth) + amber (highlight/energy)
-   on a warm off-white background. Pure styling only - nothing
-   here touches application logic.
-   ============================================================ */
+/* UI styles to make it more visually appealing */
 
 .root {
     -fx-font-family: "Segoe UI Semibold", "Segoe UI", "Inter", sans-serif;
@@ -11,7 +6,7 @@
     -fx-font-size: 13px;
 }
 
-/* ---------- App header bar (added in MainApp) ---------- */
+/*  App header bar (added in MainApp)  */
 .app-header {
     -fx-background-color: #0F766E;
     -fx-padding: 14 20 14 20;
@@ -26,7 +21,7 @@
     -fx-text-fill: #B7E4DF;
 }
 
-/* ---------- Tab bar ---------- */
+/*  Tab bar  */
 .tab-pane .tab-header-area {
     -fx-padding: 8 0 0 16;
     -fx-background-color: #F5F7F6;
@@ -60,7 +55,7 @@
     -fx-tab-min-width: 90;
 }
 
-/* ---------- Section / card grouping ---------- */
+/*  Section  */
 .card {
     -fx-background-color: white;
     -fx-background-radius: 10;
@@ -78,7 +73,7 @@
     -fx-text-fill: #9CA3AF;
 }
 
-/* ---------- Inputs ---------- */
+/*  Inputs  */
 .text-field, .combo-box, .spinner, .text-area {
     -fx-background-color: #FBFCFB;
     -fx-background-radius: 6;
@@ -94,7 +89,7 @@
     -fx-text-fill: #1F2937;
 }
 
-/* ---------- Lists ---------- */
+/*  Lists  */
 .list-view {
     -fx-background-color: white;
     -fx-background-radius: 8;
@@ -116,7 +111,7 @@
     -fx-font-weight: 600;
 }
 
-/* ---------- Buttons ---------- */
+/*  Buttons  */
 .button {
     -fx-background-radius: 6;
     -fx-padding: 7 16 7 16;
@@ -162,7 +157,7 @@
     -fx-background-color: #B65C05;
 }
 
-/* ---------- Dashboard stat cards ---------- */
+/*  Dashboard stat cards  */
 .stat-card {
     -fx-background-color: white;
     -fx-background-radius: 10;
@@ -182,7 +177,7 @@
     -fx-text-fill: #6B7280;
 }
 
-/* ---------- Slider (Feedback rating) ---------- */
+/*  Slider (Feedback rating)  */
 .slider .track {
     -fx-background-color: #E5E9E7;
     -fx-background-radius: 4;
@@ -194,7 +189,7 @@
     -fx-tick-label-fill: #6B7280;
 }
 
-/* ---------- Chart (Dashboard) ---------- */
+/*  Chart (Dashboard)  */
 .chart {
     -fx-padding: 10;
 }
@@ -209,7 +204,7 @@
     -fx-font-weight: bold;
 }
 
-/* ---------- Scrollbars (subtle) ---------- */
+/*  Scrollbars   */
 .scroll-bar {
     -fx-background-color: transparent;
 }

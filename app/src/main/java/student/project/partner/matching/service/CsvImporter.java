@@ -10,8 +10,7 @@ import student.project.partner.matching.model.Skill;
 import student.project.partner.matching.model.SkillLevel;
 import student.project.partner.matching.model.Student;
 
-/**
- * Bulk-imports students from a CSV file.
+/*Bulk-imports students from a CSV file.
  * Expected format per line (semicolons separate multi-value fields):
  * id,name,availability,skill1:LEVEL;skill2:LEVEL,preference1;preference2
  * availability must be one of: WEEKDAYS_MORNING, WEEKDAYS_AFTERNOON,

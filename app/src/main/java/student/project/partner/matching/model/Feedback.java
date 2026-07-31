@@ -1,6 +1,6 @@
 package student.project.partner.matching.model;
 
-/** One student's rating of a groupmate after working together. */
+// One student's rating of a groupmate after working together. 
 public class Feedback {
 
     private final String fromStudentId;

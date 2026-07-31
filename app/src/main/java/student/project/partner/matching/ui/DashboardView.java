@@ -17,7 +17,7 @@ import student.project.partner.matching.service.FeedbackManager;
 import student.project.partner.matching.service.Statistics;
 import student.project.partner.matching.service.StudentManager;
 
-/** Visual summary: skill distribution chart + key numbers, shown as stat cards. */
+// Visual summary: skill distribution chart + key numbers, shown as stat cards. 
 public class DashboardView {
 
     private final StudentManager studentManager;
@@ -25,7 +25,8 @@ public class DashboardView {
     private final FeedbackManager feedbackManager;
     private final Statistics statistics = new Statistics();
 
-    // Each stat is a (big value / small caption) pair - same underlying numbers as before,
+    // Each stat is a (big value / small caption) pair - same underlying numbers as
+    // before,
     // just displayed as two labels instead of one combined string.
     private final Label totalStudentsValue = new Label();
     private final Label avgGroupSizeValue = new Label();
@@ -79,7 +80,8 @@ public class DashboardView {
         return card;
     }
 
-    /** Public so MainApp can call this automatically when the Dashboard tab is selected. */
+    // Public so MainApp can call this automatically when the Dashboard tab is
+    // selected.
     public void refresh() {
         var students = studentManager.getAllStudents();
         var groups = groupManager.getCurrentGroups();

@@ -6,7 +6,7 @@ import student.project.partner.matching.model.MatchHistory;
 import student.project.partner.matching.model.ProjectGroup;
 import student.project.partner.matching.model.Student;
 
-/** Orchestrates a matching run: picks a strategy, forms groups, records history. */
+// Orchestrates a matching run: picks a strategy, forms groups, records history. 
 public class GroupManager {
 
     private final List<ProjectGroup> currentGroups = new ArrayList<>();
@@ -25,7 +25,7 @@ public class GroupManager {
         return currentGroups;
     }
 
-    /** Read-only view of the groups from the most recent matching run. */
+    // Read-only view of the groups from the most recent matching run.
     public List<ProjectGroup> getCurrentGroups() {
         return java.util.Collections.unmodifiableList(new ArrayList<>(currentGroups));
     }

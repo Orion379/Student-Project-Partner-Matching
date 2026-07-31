@@ -4,8 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 import student.project.partner.matching.model.Student;
 
-/**
- * Pairs students who share interests/topics, so the group is motivated
+/* Pairs students who share interests/topics, so the group is motivated
  * by working on something everyone actually wants to build.
  */
 public class PreferenceBasedMatchingStrategy extends AbstractMatchingStrategy {

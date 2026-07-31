@@ -5,8 +5,7 @@ import java.util.List;
 import java.util.Set;
 import student.project.partner.matching.model.Student;
 
-/**
- * Pairs students with DIFFERENT skills so each group covers more ground
+/*Pairs students with DIFFERENT skills so each group covers more ground
  * (e.g. one coder + one designer + one writer beats three coders).
  */
 public class SkillBasedMatchingStrategy extends AbstractMatchingStrategy {

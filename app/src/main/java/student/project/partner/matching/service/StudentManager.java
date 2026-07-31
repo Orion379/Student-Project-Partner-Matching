@@ -11,7 +11,7 @@ import student.project.partner.matching.model.Availability;
 import student.project.partner.matching.model.Skill;
 import student.project.partner.matching.model.Student;
 
-/** Owns the in-memory list of students and all CRUD + search operations. */
+// Owns the in-memory list of students and all CRUD + search operations. 
 public class StudentManager {
 
     private final List<Student> students = new ArrayList<>();
@@ -23,7 +23,10 @@ public class StudentManager {
         students.add(student);
     }
 
-    /** Read-only view of all students. Use addStudent()/deleteStudent()/updateStudent() to modify. */
+    /**
+     * Read-only view of all students. Use
+     * addStudent()/deleteStudent()/updateStudent() to modify.
+     */
     public List<Student> getAllStudents() {
         return Collections.unmodifiableList(new ArrayList<>(students));
     }
@@ -52,13 +55,14 @@ public class StudentManager {
         return results;
     }
 
-    /**
+    /*
      * Updates an existing student's editable fields in place.
-     * Skills and preferences are fully replaced via clearSkills()/clearPreferences()
+     * Skills and preferences are fully replaced via
+     * clearSkills()/clearPreferences()
      * plus addSkill()/addPreference() - never through a leaked live list.
      */
     public void updateStudent(String id, String newName, Availability newAvailability,
-                               List<Skill> newSkills, List<String> newPreferences)
+            List<Skill> newSkills, List<String> newPreferences)
             throws StudentNotFoundException {
         Student s = findById(id).orElseThrow(() -> new StudentNotFoundException(id));
         s.setName(newName);
@@ -82,7 +86,7 @@ public class StudentManager {
         return students.size();
     }
 
-    /**
+    /*
      * Generates the next unused ID in the form S001, S002, ...
      * Looks at the highest existing numeric suffix rather than just
      * using count(), so it stays correct even after deletions.
@@ -98,12 +102,12 @@ public class StudentManager {
         return String.format("S%03d", highest + 1);
     }
 
-    /** Sorts the roster alphabetically by name (in place). */
+    // Sorts the roster alphabetically by name (in place).
     public void sortByName() {
         students.sort(Comparator.comparing(Student::getName, String.CASE_INSENSITIVE_ORDER));
     }
 
-    /** Sorts the roster by number of skills, most skilled first (in place). */
+    // Sorts the roster by number of skills, most skilled first (in place).
     public void sortBySkillCount() {
         students.sort(Comparator.comparingInt((Student s) -> s.getSkills().size()).reversed());
     }

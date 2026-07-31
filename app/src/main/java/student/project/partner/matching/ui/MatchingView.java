@@ -21,7 +21,7 @@ import student.project.partner.matching.model.MatchHistory;
 import student.project.partner.matching.model.ProjectGroup;
 import student.project.partner.matching.service.StudentManager;
 
-/** Lets the user choose a matching strategy, run it, and see the resulting groups. */
+// Lets the user choose a matching strategy, run it, and see the resulting groups. 
 public class MatchingView {
 
     private final StudentManager studentManager;
@@ -39,8 +39,7 @@ public class MatchingView {
         ComboBox<MatchingStrategy> strategyBox = new ComboBox<>(FXCollections.observableArrayList(
                 new SkillBasedMatchingStrategy(),
                 new PreferenceBasedMatchingStrategy(),
-                new WeightedMatchingStrategy(0.5, 0.3, 0.2, matchHistory)
-        ));
+                new WeightedMatchingStrategy(0.5, 0.3, 0.2, matchHistory)));
         strategyBox.setConverter(new javafx.util.StringConverter<>() {
             @Override
             public String toString(MatchingStrategy strategy) {

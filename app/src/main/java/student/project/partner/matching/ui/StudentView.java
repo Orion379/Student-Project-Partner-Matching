@@ -30,7 +30,10 @@ import student.project.partner.matching.service.FileHandler;
 import student.project.partner.matching.service.ImportResult;
 import student.project.partner.matching.service.StudentManager;
 
-/** Handles registering, viewing, searching, updating, deleting, and sorting students. */
+/**
+ * Handles registering, viewing, searching, updating, deleting, and sorting
+ * students.
+ */
 public class StudentView {
 
     // Preset options shown in the dropdowns. Both ComboBoxes are still
@@ -105,7 +108,8 @@ public class StudentView {
         });
         removeSkillButton.setOnAction(e -> {
             Skill selected = skillsListView.getSelectionModel().getSelectedItem();
-            if (selected != null) currentSkills.remove(selected);
+            if (selected != null)
+                currentSkills.remove(selected);
         });
 
         // --- Preferences builder ---
@@ -133,7 +137,8 @@ public class StudentView {
         });
         removePreferenceButton.setOnAction(e -> {
             String selected = preferencesListView.getSelectionModel().getSelectedItem();
-            if (selected != null) currentPreferences.remove(selected);
+            if (selected != null)
+                currentPreferences.remove(selected);
         });
 
         GridPane form = new GridPane();
@@ -177,8 +182,10 @@ public class StudentView {
             try {
                 Student s = new Student(idField.getText().trim(), nameField.getText().trim(),
                         availabilityBox.getValue());
-                for (Skill sk : currentSkills) s.addSkill(sk);
-                for (String p : currentPreferences) s.addPreference(p);
+                for (Skill sk : currentSkills)
+                    s.addSkill(sk);
+                for (String p : currentPreferences)
+                    s.addPreference(p);
                 studentManager.addStudent(s);
                 refreshList(studentManager.getAllStudents());
                 resetForm(idField, nameField);
@@ -191,7 +198,8 @@ public class StudentView {
 
         // Clicking a row loads that student's data into the form for editing.
         listView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal == null) return;
+            if (newVal == null)
+                return;
             String id = extractId(newVal);
             studentManager.findById(id).ifPresent(s -> {
                 selectedStudentId = s.getId();
@@ -210,7 +218,8 @@ public class StudentView {
             }
             try {
                 studentManager.updateStudent(selectedStudentId, nameField.getText().trim(),
-                        availabilityBox.getValue(), new ArrayList<>(currentSkills), new ArrayList<>(currentPreferences));
+                        availabilityBox.getValue(), new ArrayList<>(currentSkills),
+                        new ArrayList<>(currentPreferences));
                 refreshList(studentManager.getAllStudents());
             } catch (StudentNotFoundException ex) {
                 showError(ex.getMessage() + " (it may have been deleted.)");
@@ -253,7 +262,8 @@ public class StudentView {
             FileChooser chooser = new FileChooser();
             chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV Files", "*.csv"));
             var file = chooser.showOpenDialog(listView.getScene().getWindow());
-            if (file == null) return;
+            if (file == null)
+                return;
             try {
                 ImportResult result = new CsvImporter().importFromFile(file.getAbsolutePath());
                 int added = 0;
@@ -277,7 +287,8 @@ public class StudentView {
             FileChooser chooser = new FileChooser();
             chooser.setInitialFileName("students.txt");
             var file = chooser.showSaveDialog(listView.getScene().getWindow());
-            if (file == null) return;
+            if (file == null)
+                return;
             try {
                 fileHandler.saveStudents(studentManager.getAllStudents(), file.getAbsolutePath());
                 showInfo("Saved " + studentManager.count() + " students to " + file.getName());
@@ -289,7 +300,8 @@ public class StudentView {
         loadButton.setOnAction(e -> {
             FileChooser chooser = new FileChooser();
             var file = chooser.showOpenDialog(listView.getScene().getWindow());
-            if (file == null) return;
+            if (file == null)
+                return;
             try {
                 ImportResult result = fileHandler.loadStudents(file.getAbsolutePath());
                 int added = 0;
@@ -348,7 +360,7 @@ public class StudentView {
         return layout;
     }
 
-    /**
+    /*
      * Shows or hides the actions drawer with a short fade, and flips the
      * hamburger label between the open (\u2630) and close (\u2715) glyphs.
      * Purely presentational - none of the button handlers inside the drawer change.
@@ -386,7 +398,8 @@ public class StudentView {
                 new Skill("Python", SkillLevel.INTERMEDIATE), new Skill("Data Analysis", SkillLevel.ADVANCED),
                 "Data Science", "Artificial Intelligence"));
         demo.add(makeDemo("Eyerusalem Tadesse", Availability.WEEKDAYS_MORNING,
-                new Skill("Technical Writing", SkillLevel.ADVANCED), new Skill("Public Speaking", SkillLevel.INTERMEDIATE),
+                new Skill("Technical Writing", SkillLevel.ADVANCED),
+                new Skill("Public Speaking", SkillLevel.INTERMEDIATE),
                 "Cybersecurity", "Web Development"));
         demo.add(makeDemo("Fikru Wondimu", Availability.WEEKENDS,
                 new Skill("JavaScript", SkillLevel.ADVANCED), new Skill("CSS", SkillLevel.ADVANCED),
@@ -411,7 +424,7 @@ public class StudentView {
     }
 
     private Student makeDemo(String name, Availability availability, Skill skill1, Skill skill2,
-                              String pref1, String pref2) {
+            String pref1, String pref2) {
         Student s = new Student(studentManager.generateNextId(), name, availability);
         s.addSkill(skill1);
         s.addSkill(skill2);
@@ -424,7 +437,8 @@ public class StudentView {
         return displayLine.split("]")[0].replace("[", "").trim();
     }
 
-    /** Clears the form and prepares a fresh auto-generated ID for the next new student. */
+    // Clears the form and prepares a fresh auto-generated ID for the next new
+    // student.
     private void resetForm(TextField idField, TextField nameField) {
         idField.setText(studentManager.generateNextId());
         nameField.clear();

@@ -3,8 +3,7 @@ package student.project.partner.matching.model;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Remembers which student ID pairs have already been grouped together,
+/*Remembers which student ID pairs have already been grouped together,
  * so future matching rounds can avoid repeating the same pairing.
  */
 public class MatchHistory {

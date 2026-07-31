@@ -1,7 +1,6 @@
 package student.project.partner.matching.model;
 
-/**
- * Abstract base class for any person in the system.
+/*Abstract base class for any person in the system.
  * Holds only identity fields shared by all person types.
  * Subclasses must implement displayInfo() -> demonstrates abstraction + polymorphism.
  */
@@ -36,6 +35,6 @@ public abstract class Person {
         this.name = name;
     }
 
-    /** Each subclass defines how it describes itself. */
+    // Each subclass defines how it describes itself.
     public abstract String displayInfo();
 }

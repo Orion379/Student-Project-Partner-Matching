@@ -14,7 +14,7 @@ import student.project.partner.matching.matching.GroupManager;
 import student.project.partner.matching.model.Feedback;
 import student.project.partner.matching.service.FeedbackManager;
 
-/** Lets a student submit a rating + comment about a groupmate. */
+// Lets a student submit a rating + comment about a groupmate. 
 public class FeedbackView {
 
     private final GroupManager groupManager;

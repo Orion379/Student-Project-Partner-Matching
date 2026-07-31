@@ -3,7 +3,7 @@ package student.project.partner.matching.service;
 import java.util.List;
 import student.project.partner.matching.model.Student;
 
-/** Result of a bulk import/load: the students that parsed OK, plus how many rows didn't. */
+// Result of a bulk import/load: the students that parsed OK, plus how many rows didn't. 
 public class ImportResult {
 
     private final List<Student> students;

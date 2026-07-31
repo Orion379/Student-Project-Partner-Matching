@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Set;
 import student.project.partner.matching.exceptions.GroupFullException;
 
-/** A formed group of students working on a project together. */
+// A formed group of students working on a project together. 
 public class ProjectGroup {
 
     private final String groupId;
@@ -28,7 +28,7 @@ public class ProjectGroup {
         return capacity;
     }
 
-    /** Read-only view of the members. Use addMember()/absorbExtraMember() to modify. */
+    // Read-only view of the members. Use addMember()/absorbExtraMember() to modify.
     public List<Student> getMembers() {
         return Collections.unmodifiableList(new ArrayList<>(members));
     }
@@ -45,7 +45,7 @@ public class ProjectGroup {
         student.setMatched(true);
     }
 
-    /**
+    /*
      * Adds a member even if the group is already "full", and raises the
      * capacity to match. Used only for leftover students who don't form a
      * full group of their own - so toString()/isFull() stay honest instead
@@ -60,7 +60,7 @@ public class ProjectGroup {
         }
     }
 
-    /** Union of all distinct skills covered across the whole group. */
+    // Union of all distinct skills covered across the whole group.
     public Set<String> getCombinedSkillNames() {
         Set<String> combined = new LinkedHashSet<>();
         for (Student s : members) {

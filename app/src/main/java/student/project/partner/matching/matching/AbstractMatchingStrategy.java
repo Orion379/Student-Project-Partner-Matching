@@ -52,7 +52,8 @@ public abstract class AbstractMatchingStrategy implements MatchingStrategy {
             groups.add(group);
         }
 
-        // Leftover students (fewer than groupSize remain): merge into the smallest group
+        // Leftover students (fewer than groupSize remain): merge into the smallest
+        // group
         // rather than leaving them unmatched. absorbExtraMember() raises that group's
         // capacity as it goes, so isFull()/toString() stay honest about the real size
         // instead of silently exceeding the original capacity.
@@ -72,7 +73,7 @@ public abstract class AbstractMatchingStrategy implements MatchingStrategy {
         return groups;
     }
 
-    /**
+    /*
      * addMember() is checked (GroupFullException) because callers outside this
      * class must consciously handle an over-full group. Inside this algorithm
      * that can never legitimately happen - isFull() is always checked first -

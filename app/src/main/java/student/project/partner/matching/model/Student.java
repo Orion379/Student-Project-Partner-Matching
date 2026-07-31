@@ -4,8 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * A registered student. Extends Person (inheritance) and overrides
+/* A registered student. Extends Person (inheritance) and overrides
  * displayInfo() (polymorphism).
  *
  * Encapsulation note: getSkills()/getPreferences() return unmodifiable
@@ -28,13 +27,15 @@ public class Student extends Person {
         this.matched = false;
     }
 
-    /** Read-only view of this student's skills. Use addSkill()/clearSkills() to modify. */
+    // Read-only view of this student's skills. Use addSkill()/clearSkills() to
+    // modify.
     public List<Skill> getSkills() {
         return Collections.unmodifiableList(new ArrayList<>(skills));
     }
 
     public void addSkill(Skill skill) {
-        if (skill == null) return;
+        if (skill == null)
+            return;
         for (Skill existing : skills) {
             if (existing.sameSkillAs(skill)) {
                 return; // already have this skill - ignore rather than silently duplicating it
@@ -47,7 +48,8 @@ public class Student extends Person {
         skills.clear();
     }
 
-    /** Read-only view of this student's preferences. Use addPreference()/clearPreferences() to modify. */
+    // Read-only view of this student's preferences. Use
+    // addPreference()/clearPreferences() to modify.
     public List<String> getPreferences() {
         return Collections.unmodifiableList(new ArrayList<>(preferences));
     }
@@ -78,7 +80,8 @@ public class Student extends Person {
         this.matched = matched;
     }
 
-    /** Skill names, lower-cased, for case-insensitive comparisons in matching/search. */
+    // Skill names, lower-cased, for case-insensitive comparisons in
+    // matching/search.
     public List<String> getSkillNames() {
         List<String> names = new ArrayList<>();
         for (Skill s : skills) {
@@ -87,7 +90,8 @@ public class Student extends Person {
         return names;
     }
 
-    /** Preference names, lower-cased - mirrors getSkillNames() so comparisons are consistent everywhere. */
+    // Preference names, lower-cased - mirrors getSkillNames() so comparisons are
+    // consistent everywhere.
     public List<String> getPreferenceNames() {
         List<String> names = new ArrayList<>();
         for (String p : preferences) {

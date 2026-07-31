@@ -1,7 +1,6 @@
 package student.project.partner.matching.model;
 
-/**
- * Represents one skill a student has, e.g. ("Java", ADVANCED).
+/* Represents one skill a student has, e.g. ("Java", ADVANCED).
  * Kept as its own class (instead of a plain String) so skill level
  * can factor into matching: WeightedMatchingStrategy weights uniquely-covered
  * ADVANCED skills higher than BEGINNER ones.
@@ -38,7 +37,7 @@ public class Skill {
         this.level = level;
     }
 
-    /** Two skills are considered "the same skill" if the names match, ignoring case. */
+    // Two skills are considered "the same skill" if the names match, ignoring case.
     public boolean sameSkillAs(Skill other) {
         return other != null && this.name.equalsIgnoreCase(other.name);
     }

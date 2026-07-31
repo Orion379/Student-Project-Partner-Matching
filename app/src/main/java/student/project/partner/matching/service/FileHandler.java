@@ -13,8 +13,7 @@ import student.project.partner.matching.model.Skill;
 import student.project.partner.matching.model.SkillLevel;
 import student.project.partner.matching.model.Student;
 
-/**
- * Saves/loads students to a simple pipe-delimited text file so data
+/*Saves/loads students to a simple pipe-delimited text file so data
  * persists between application runs. Reuses the same line shape as CsvImporter
  * but is a separate class since its responsibility (persistence) differs
  * from bulk-importing external data.
@@ -48,7 +47,8 @@ public class FileHandler {
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
             String line;
             while ((line = reader.readLine()) != null) {
-                if (line.isBlank()) continue;
+                if (line.isBlank())
+                    continue;
                 try {
                     students.add(parseLine(line));
                 } catch (RuntimeException e) {
