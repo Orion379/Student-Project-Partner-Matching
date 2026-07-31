@@ -38,7 +38,9 @@ public class FeedbackView {
         commentArea.setPrefRowCount(3);
 
         Button submitButton = new Button("Submit Feedback");
+        submitButton.getStyleClass().add("btn-primary");
         Label statusLabel = new Label();
+        statusLabel.getStyleClass().add("hint-text");
 
         submitButton.setOnAction(e -> {
             try {
@@ -60,16 +62,17 @@ public class FeedbackView {
         });
 
         GridPane form = new GridPane();
-        form.setHgap(8);
-        form.setVgap(8);
+        form.getStyleClass().add("card");
+        form.setHgap(10);
+        form.setVgap(10);
         form.addRow(0, new Label("Group ID:"), groupIdField);
         form.addRow(1, new Label("Your Student ID:"), fromIdField);
         form.addRow(2, new Label("Groupmate's ID:"), aboutIdField);
         form.addRow(3, new Label("Rating (1-5):"), ratingSlider);
         form.addRow(4, new Label("Comment:"), commentArea);
 
-        VBox layout = new VBox(10, form, submitButton, statusLabel);
-        layout.setPadding(new Insets(10));
+        VBox layout = new VBox(14, form, submitButton, statusLabel);
+        layout.setPadding(new Insets(16));
         return layout;
     }
 }

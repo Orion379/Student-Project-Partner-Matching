@@ -56,6 +56,7 @@ public class MatchingView {
 
         Spinner<Integer> groupSizeSpinner = new Spinner<>(2, 10, 3);
         Button runButton = new Button("Run Matching");
+        runButton.getStyleClass().add("btn-primary");
 
         runButton.setOnAction(e -> {
             MatchingStrategy selected = strategyBox.getValue();
@@ -81,14 +82,20 @@ public class MatchingView {
             }
         });
 
-        HBox controls = new HBox(10,
+        HBox controls = new HBox(12,
                 new Label("Strategy:"), strategyBox,
                 new Label("Group size:"), groupSizeSpinner,
                 runButton);
-        controls.setPadding(new Insets(10));
+        controls.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        controls.getStyleClass().add("card");
 
-        VBox layout = new VBox(10, controls, new Label("Formed Groups:"), resultsView);
-        layout.setPadding(new Insets(10));
+        Label resultsLabel = new Label("Formed Groups");
+        resultsLabel.getStyleClass().add("section-title");
+        resultsView.getStyleClass().add("list-view");
+
+        VBox layout = new VBox(14, controls, resultsLabel, resultsView);
+        VBox.setVgrow(resultsView, javafx.scene.layout.Priority.ALWAYS);
+        layout.setPadding(new Insets(16));
         return layout;
     }
 

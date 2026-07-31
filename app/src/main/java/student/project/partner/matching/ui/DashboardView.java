@@ -9,13 +9,15 @@ import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import student.project.partner.matching.matching.GroupManager;
 import student.project.partner.matching.service.FeedbackManager;
 import student.project.partner.matching.service.Statistics;
 import student.project.partner.matching.service.StudentManager;
 
-/** Visual summary: skill distribution chart + key numbers. */
+/** Visual summary: skill distribution chart + key numbers, shown as stat cards. */
 public class DashboardView {
 
     private final StudentManager studentManager;
@@ -23,10 +25,12 @@ public class DashboardView {
     private final FeedbackManager feedbackManager;
     private final Statistics statistics = new Statistics();
 
-    private final Label totalStudentsLabel = new Label();
-    private final Label avgGroupSizeLabel = new Label();
-    private final Label hardToMatchLabel = new Label();
-    private final Label satisfactionLabel = new Label();
+    // Each stat is a (big value / small caption) pair - same underlying numbers as before,
+    // just displayed as two labels instead of one combined string.
+    private final Label totalStudentsValue = new Label();
+    private final Label avgGroupSizeValue = new Label();
+    private final Label hardToMatchValue = new Label();
+    private final Label satisfactionValue = new Label();
     private final VBox chartContainer = new VBox();
 
     public DashboardView(StudentManager studentManager, GroupManager groupManager, FeedbackManager feedbackManager) {
@@ -37,14 +41,42 @@ public class DashboardView {
 
     public VBox getView() {
         Button refreshButton = new Button("Refresh Dashboard");
+        refreshButton.getStyleClass().add("btn-secondary");
         refreshButton.setOnAction(e -> refresh());
 
-        VBox layout = new VBox(10, refreshButton,
-                totalStudentsLabel, avgGroupSizeLabel, hardToMatchLabel, satisfactionLabel,
-                new Label("Skill Distribution:"), chartContainer);
-        layout.setPadding(new Insets(10));
+        HBox statCards = new HBox(14,
+                statCard(totalStudentsValue, "Total Students", false),
+                statCard(avgGroupSizeValue, "Average Group Size", false),
+                statCard(hardToMatchValue, "Hard-to-Match Students", true),
+                statCard(satisfactionValue, "Average Satisfaction", true));
+        for (var node : statCards.getChildren()) {
+            HBox.setHgrow(node, Priority.ALWAYS);
+        }
+
+        Label chartTitle = new Label("Skill Distribution");
+        chartTitle.getStyleClass().add("section-title");
+
+        VBox chartCard = new VBox(8, chartTitle, chartContainer);
+        chartCard.getStyleClass().add("card");
+
+        VBox layout = new VBox(16, refreshButton, statCards, chartCard);
+        layout.setPadding(new Insets(16));
         refresh();
         return layout;
+    }
+
+    /** One stat card: a big value on top, a small grey caption underneath. */
+    private VBox statCard(Label valueLabel, String caption, boolean accent) {
+        valueLabel.getStyleClass().add("stat-value");
+        if (accent) {
+            valueLabel.getStyleClass().add("stat-value-accent");
+        }
+        Label captionLabel = new Label(caption);
+        captionLabel.getStyleClass().add("stat-label");
+
+        VBox card = new VBox(4, valueLabel, captionLabel);
+        card.getStyleClass().add("stat-card");
+        return card;
     }
 
     /** Public so MainApp can call this automatically when the Dashboard tab is selected. */
@@ -52,14 +84,12 @@ public class DashboardView {
         var students = studentManager.getAllStudents();
         var groups = groupManager.getCurrentGroups();
 
-        totalStudentsLabel.setText("Total students: " + students.size());
-        avgGroupSizeLabel.setText(String.format("Average group size: %.1f", statistics.averageGroupSize(groups)));
-        hardToMatchLabel.setText("Hard-to-match students: " + statistics.hardToMatchStudents(students).size());
+        totalStudentsValue.setText(String.valueOf(students.size()));
+        avgGroupSizeValue.setText(String.format("%.1f", statistics.averageGroupSize(groups)));
+        hardToMatchValue.setText(String.valueOf(statistics.hardToMatchStudents(students).size()));
 
         double satisfaction = statistics.averageSatisfaction(feedbackManager, groups);
-        satisfactionLabel.setText(satisfaction < 0
-                ? "Average group satisfaction: no feedback yet"
-                : String.format("Average group satisfaction: %.1f / 5", satisfaction));
+        satisfactionValue.setText(satisfaction < 0 ? "-" : String.format("%.1f / 5", satisfaction));
 
         chartContainer.getChildren().setAll(buildSkillChart(students.isEmpty()
                 ? Map.of()
@@ -72,6 +102,7 @@ public class DashboardView {
         BarChart<String, Number> chart = new BarChart<>(xAxis, yAxis);
         chart.setTitle("Students per Skill");
         chart.setLegendVisible(false);
+        chart.setAnimated(false);
 
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         for (var entry : skillFrequency.entrySet()) {

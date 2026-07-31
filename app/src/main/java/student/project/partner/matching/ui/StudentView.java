@@ -16,6 +16,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import student.project.partner.matching.exceptions.DuplicateStudentException;
@@ -61,7 +62,7 @@ public class StudentView {
 
     public BorderPane getView() {
         BorderPane root = new BorderPane();
-        root.setPadding(new Insets(10));
+        root.setPadding(new Insets(16));
         root.setCenter(buildFormAndList());
         return root;
     }
@@ -88,7 +89,9 @@ public class StudentView {
         skillsListView.setPrefHeight(80);
 
         Button addSkillButton = new Button("Add Skill");
+        addSkillButton.getStyleClass().add("btn-primary");
         Button removeSkillButton = new Button("Remove Selected Skill");
+        removeSkillButton.getStyleClass().add("btn-danger");
 
         addSkillButton.setOnAction(e -> {
             String name = skillNameBox.getValue();
@@ -114,7 +117,9 @@ public class StudentView {
         preferencesListView.setPrefHeight(80);
 
         Button addPreferenceButton = new Button("Add Interest");
+        addPreferenceButton.getStyleClass().add("btn-primary");
         Button removePreferenceButton = new Button("Remove Selected Interest");
+        removePreferenceButton.getStyleClass().add("btn-danger");
 
         addPreferenceButton.setOnAction(e -> {
             String pref = preferenceBox.getValue();
@@ -132,8 +137,9 @@ public class StudentView {
         });
 
         GridPane form = new GridPane();
-        form.setHgap(8);
-        form.setVgap(6);
+        form.getStyleClass().add("card");
+        form.setHgap(10);
+        form.setVgap(10);
         form.addRow(0, new Label("ID (auto):"), idField);
         form.addRow(1, new Label("Name:"), nameField);
         form.addRow(2, new Label("Availability:"), availabilityBox);
@@ -143,17 +149,29 @@ public class StudentView {
         form.addRow(6, new Label("Interests added:"), new HBox(6, preferencesListView, removePreferenceButton));
 
         Button addButton = new Button("Add Student");
+        addButton.getStyleClass().add("btn-primary");
         Button updateButton = new Button("Update Selected");
+        updateButton.getStyleClass().add("btn-secondary");
         Button deleteButton = new Button("Delete Selected");
+        deleteButton.getStyleClass().add("btn-danger");
         Button searchByNameButton = new Button("Search by Name");
+        searchByNameButton.getStyleClass().add("btn-secondary");
         Button searchBySkillButton = new Button("Search by Skill");
+        searchBySkillButton.getStyleClass().add("btn-secondary");
         Button refreshButton = new Button("Show All");
+        refreshButton.getStyleClass().add("btn-secondary");
         Button sortByNameButton = new Button("Sort by Name");
+        sortByNameButton.getStyleClass().add("btn-secondary");
         Button sortBySkillCountButton = new Button("Sort by Skill Count");
+        sortBySkillCountButton.getStyleClass().add("btn-secondary");
         Button importCsvButton = new Button("Import CSV");
+        importCsvButton.getStyleClass().add("btn-secondary");
         Button saveButton = new Button("Save to File");
+        saveButton.getStyleClass().add("btn-secondary");
         Button loadButton = new Button("Load from File");
+        loadButton.getStyleClass().add("btn-secondary");
         Button demoDataButton = new Button("Load Demo Data");
+        demoDataButton.getStyleClass().add("btn-accent");
 
         addButton.setOnAction(e -> {
             try {
@@ -309,12 +327,49 @@ public class StudentView {
         HBox row2 = new HBox(8, searchByNameButton, searchBySkillButton, refreshButton);
         HBox row3 = new HBox(8, sortByNameButton, sortBySkillCountButton);
         HBox row4 = new HBox(8, importCsvButton, saveButton, loadButton, demoDataButton);
-        VBox buttonRows = new VBox(6, row1, row2, row3, row4);
-        buttonRows.setPadding(new Insets(8, 0, 8, 0));
+        VBox buttonRows = new VBox(8, row1, row2, row3, row4);
+        buttonRows.getStyleClass().add("card");
 
-        VBox layout = new VBox(10, form, buttonRows,
-                new Label("Students (click a row to edit it):"), listView);
+        // Collapsed by default: hidden AND not managed, so it takes up zero space
+        // in the layout until the hamburger button is clicked.
+        buttonRows.setVisible(false);
+        buttonRows.setManaged(false);
+        buttonRows.setOpacity(0);
+
+        Button hamburgerButton = new Button("\u2630 Actions");
+        hamburgerButton.getStyleClass().add("btn-hamburger");
+        hamburgerButton.setOnAction(e -> toggleActionsDrawer(buttonRows, hamburgerButton));
+
+        Label listLabel = new Label("Students (click a row to edit it)");
+        listLabel.getStyleClass().add("section-title");
+
+        VBox layout = new VBox(14, form, hamburgerButton, buttonRows, listLabel, listView);
+        VBox.setVgrow(listView, Priority.ALWAYS);
         return layout;
+    }
+
+    /**
+     * Shows or hides the actions drawer with a short fade, and flips the
+     * hamburger label between the open (\u2630) and close (\u2715) glyphs.
+     * Purely presentational - none of the button handlers inside the drawer change.
+     */
+    private void toggleActionsDrawer(VBox buttonRows, Button hamburgerButton) {
+        boolean opening = !buttonRows.isVisible();
+        if (opening) {
+            buttonRows.setManaged(true);
+            buttonRows.setVisible(true);
+        }
+        javafx.animation.FadeTransition fade = new javafx.animation.FadeTransition(
+                javafx.util.Duration.millis(160), buttonRows);
+        fade.setToValue(opening ? 1 : 0);
+        if (!opening) {
+            fade.setOnFinished(ev -> {
+                buttonRows.setVisible(false);
+                buttonRows.setManaged(false);
+            });
+        }
+        fade.play();
+        hamburgerButton.setText(opening ? "\u2715 Close" : "\u2630 Actions");
     }
 
     /** ~10 hardcoded students so a demo never depends on typing data live. */
